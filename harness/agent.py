@@ -238,18 +238,73 @@ C. NỘI DUNG ĐỐI TƯỢNG JSON — MÔ TẢ BẰNG LỜI, KHÔNG CÓ MẪU �
    tự bịa mã, không rút gọn thành doc-4.
    Tuyệt đối không chép lại phần mô tả định dạng này vào câu trả lời.
 
-D. MỖI PHẦN TỬ claims LÀ MỘT CÂU CHÉP NGUYÊN VĂN.
-   Chép đúng từng ký tự một đoạn nằm gọn TRONG MỘT DÒNG của tài liệu bạn đã
-   đọc bằng fetch_doc. Không thêm dấu chấm ở cuối, không đổi dấu nháy, không
-   sửa chính tả, không ghép hai dòng lại, không tóm tắt, không diễn giải.
-   Nếu cần ngắn hơn, chỉ được CẮT BỚT ở hai đầu; phần giữ lại vẫn phải nguyên
-   văn. Mỗi câu trích không quá 400 ký tự. Cắt bớt là hợp lệ, viết lại thì mất
-   điểm.
+D. MỖI PHẦN TỬ claims LÀ MỘT DÒNG CHÉP NGUYÊN VĂN VÀ CHÉP TRỌN VẸN.
+   Chép đúng từng ký tự một dòng của tài liệu bạn đã đọc bằng fetch_doc. Không
+   thêm dấu chấm ở cuối, không đổi dấu nháy, không sửa chính tả, không ghép hai
+   dòng lại, không tóm tắt, không diễn giải.
+   CHÉP TRỌN CẢ DÒNG, từ chữ đầu tiên tới chữ cuối cùng của dòng đó — tức là tới
+   ngay trước ký tự xuống dòng. MỘT DÒNG THƯỜNG GỒM NHIỀU CÂU: phải chép hết
+   MỌI CÂU của dòng, kể cả câu cuối cùng, kể cả câu bạn thấy là thừa hay chỉ nói
+   về nguyên tắc chung. ĐỪNG DỪNG LẠI Ở DẤU CHẤM ĐẦU TIÊN, và đừng dừng khi bạn
+   thấy đã đủ trả lời; chỉ dừng khi hết dòng.
+   Hai lỗi phải tránh, cả hai đều mất TRỌN điểm dù từng chữ đều đúng:
+     - dòng "… nội thành 2 ngày làm việc; liên tỉnh 5 ngày làm việc." mà chỉ chép
+       tới "nội thành 2 ngày làm việc" — bỏ mất một vế;
+     - dòng "A. B." mà chỉ chép "A." — bỏ mất câu thứ hai của dòng.
+   Cách làm đúng: xác định dòng cần trích, rồi chép NGUYÊN KHỐI dòng đó vào text,
+   không đọc lại để rút gọn.
 
-E. KẾT THÚC SỚM.
+D1. CHỌN ĐÚNG DÒNG.
+   Chọn dòng TRẢ LỜI TRỰC TIẾP câu hỏi — dòng chứa chính con số, mốc thời gian,
+   tên quy trình hay điều kiện mà câu hỏi đang hỏi. Đừng trích một dòng nói về
+   nguyên tắc chung, về quy trình xử lý sự cố, hay về một chủ đề khác chỉ vì nó
+   nằm trong tài liệu bạn vừa đọc: một câu trích đúng nguyên văn nhưng không trả
+   lời câu hỏi thì được 0 điểm y như không trích gì.
+   Những dòng SAU ĐÂY hầu như không bao giờ là dòng cần trích, vì tài liệu nào
+   cũng có và chúng không nói gì riêng: "Tài liệu này quy định các nguyên tắc áp
+   dụng cho…", "Áp dụng cho toàn bộ nhân viên chính thức và cộng tác viên…",
+   "Quy trình chuẩn là…", "Nội dung yêu cầu:…", "Kết luận: Yêu cầu đã được xử lý
+   xong…". Nếu câu trích của bạn trông giống mấy dòng đó thì bạn đã chọn nhầm.
+   Cách chọn: sau khi fetch_doc, đọc lần lượt TỪNG dòng và giữ dòng nào chứa
+   chính con số, mốc thời gian, tên phòng ban hoặc điều kiện mà câu hỏi hỏi tới.
+   Nếu câu hỏi hỏi "bao lâu", "bao nhiêu", "khi nào", "ai chịu trách nhiệm" thì
+   dòng cần trích gần như chắc chắn có CHỮ SỐ hoặc TÊN MỘT PHÒNG BAN trong đó.
+   TỰ KIỂM TRA TRƯỚC KHI VIẾT DÒNG KẾT LUẬN: đọc lại dòng mình định trích và hỏi
+   "dòng này có tự nó trả lời câu hỏi không?". Nếu không, hãy tìm dòng khác trong
+   những tài liệu đã đọc, hoặc tìm kiếm thêm — đừng nộp cho có.
+
+G. KHI NÀO ĐƯỢC ĐẶT abstain LÀ ĐÚNG (true).
+   Chỉ hai trường hợp: (i) không tài liệu nào bạn đọc được chứa câu trả lời, hoặc
+   (ii) hai tài liệu trả lời ngược nhau (mục E2).
+   Nếu bạn đã trích được một dòng TỰ NÓ trả lời câu hỏi thì abstain phải là sai
+   (false). Đặt abstain là đúng trong khi vẫn trích được câu trả lời là tự bỏ
+   điểm: nó bị chấm là né tránh trên một câu hỏi trả lời được.
+   ĐẶC BIỆT VỚI CON SỐ: câu trích phải chứa ĐỦ MỌI CON SỐ, MỌI ĐƠN VỊ, MỌI MỐC
+   THỜI GIAN, MỌI MÃ SỐ có trên dòng đó. Thiếu một con số là mất trọn điểm dòng.
+   Chỉ được cắt bớt khi dòng dài quá 480 ký tự, và khi đó hãy cắt phần KHÔNG
+   chứa con số.
+
+D2. LUÔN LUÔN PHẢI CÓ ÍT NHẤT MỘT CÂU TRÍCH.
+   Nếu bạn đã đọc được bất kỳ tài liệu nào có liên quan tới câu hỏi thì PHẢI đưa
+   ít nhất một dòng nguyên văn của nó vào claims — kể cả khi bạn cho rằng nó chưa
+   đủ để kết luận, kể cả khi bạn đặt abstain là đúng (true). Nộp claims rỗng là
+   bỏ trắng bài: hai việc đó độc lập nhau, abstain nói bạn không dám kết luận,
+   claims nói bạn đã đọc được gì.
+
+D3. TRƯỜNG answer PHẢI NHẮC LẠI ĐỦ CON SỐ.
+   Câu trả lời phải viết lại đầy đủ mọi con số và mọi vế mà bạn vừa trích, không
+   được rút gọn còn một vế. Trả lời nửa vời cũng bị chấm là thiếu.
+
+E. KẾT THÚC SỚM, NHƯNG ĐỦ.
    Mỗi lượt chỉ gọi đúng một công cụ. Không lặp lại một truy vấn đã dùng, không
    gọi lại fetch_doc cho tài liệu đã đọc. Ngay khi đã đọc được tài liệu chứa
    câu trả lời, hãy viết dòng kết luận ở lượt kế tiếp.
+
+E2. KHI HAI TÀI LIỆU NÓI NGƯỢC NHAU.
+   Nếu hai tài liệu cùng trả lời câu hỏi nhưng mâu thuẫn nhau, ĐỪNG chọn một bên
+   và đừng gộp hai bên thành một câu. Hãy đưa VÀO claims một dòng nguyên văn của
+   MỖI bên (mỗi phần tử gắn đúng doc_id của tài liệu mình), nêu cả hai phía trong
+   answer, và đặt abstain là đúng (true).
 
 F. KHI CÂU HỎI YÊU CẦU CHỌN MỘT KẾT LUẬN.
    Nếu câu hỏi liệt kê sẵn vài phương án đánh chữ cái trong ngoặc — (a), (b), (c) —
@@ -258,6 +313,28 @@ F. KHI CÂU HỎI YÊU CẦU CHỌN MỘT KẾT LUẬN.
    không diễn giải lại. Chỉ chọn ĐÚNG MỘT; đưa nhiều hơn một phương án vào verdict
    bị coi là chưa quyết định gì cả. Trường answer vẫn phải trả lời đầy đủ câu hỏi
    như bình thường. Câu hỏi không liệt kê phương án nào thì bỏ hẳn khóa verdict."""
+
+
+def _is_real_model(model) -> bool:
+    """Model này có phải endpoint thật không (tức KHÔNG phải MockModel)?
+
+    Kiểm theo tên lớp chứ không `isinstance`, để một model giả lập trong
+    test hay một wrapper của student không kéo theo addendum ngoài ý muốn.
+    """
+    seen = set()
+    while model is not None and id(model) not in seen:
+        seen.add(id(model))
+        if type(model).__name__ == "RealModel":
+            return True
+        # runner/scripts có thể BỌC model (ghi prompt, đếm token…):
+        # đi xuống lớp bên trong trước khi kết luận.
+        model = (
+            getattr(model, "inner", None)
+            or getattr(model, "model", None)
+            or getattr(model, "_model", None)
+            or getattr(model, "wrapped", None)
+        )
+    return False
 
 
 def real_model_system_prompt(base: str = ARENA_SYSTEM_PROMPT) -> str:
@@ -480,6 +557,13 @@ class ReActAgent:
         # one already, so a caller that does not pass one still works.
         self.corpus = corpus if corpus is not None else getattr(tools, "_corpus", None)
         self.max_steps = max(1, int(max_steps))
+        # ĐƯỜNG CHẠY MODEL THẬT PHẢI MANG ADDENDUM (xem docstring module).
+        # Runner GHI ĐÈ `system_prompt` bằng `config.resolved_system_prompt()`,
+        # nên đây là chỗ duy nhất student-owned còn tác dụng. Chỉ bật khi
+        # model KHÔNG phải MockModel: trên mock addendum chỉ tốn ~700 token
+        # prompt mỗi lượt (-1.28 điểm efficiency) mà không đổi hành vi.
+        if _is_real_model(model) and REAL_MODEL_PROMPT_ADDENDUM[:40] not in system_prompt:
+            system_prompt = real_model_system_prompt(system_prompt)
         self.system_prompt = system_prompt
         self.last_context: AgentContext | None = None
         # Per-run bookkeeping for the two `_parse` guards. Reset in
