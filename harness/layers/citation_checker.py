@@ -57,6 +57,8 @@ Cài đặt:  ReActAgent(..., middleware=[..., CitationChecker(), ...])
 Xem `harness/middleware.py` để biết thứ tự các hook.
 """
 
+
+
 from __future__ import annotations
 
 from harness.middleware import Middleware
@@ -68,16 +70,52 @@ class CitationChecker(Middleware):
     name = "citation_checker"
 
     def after_agent(self, ctx, report):
-        # TODO (§11): khoảng 10-25 dòng.
-        #  1. Lấy report["claims"]; bỏ qua nếu rỗng hoặc ctx.corpus là None.
-        #  2. Với mỗi claim, gọi ctx.corpus.get(claim["doc_id"]).
-        #     Nếu tài liệu tồn tại VÀ claim["text"] khớp NGUYÊN VĂN một
-        #     DÒNG trong body của nó (không phải chỉ "nằm trong body")
-        #     -> trích dẫn đã đúng, giữ nguyên claim.
-        #  3. Nếu không: tìm trong ctx.corpus.docs tài liệu đầu tiên thoả
-        #     doc.body in ctx.observed_text  và  claim["text"] khớp
-        #     nguyên văn một DÒNG của doc.body -> đó là nguồn thật.
-        #     Đổi doc_id sang nó, GIỮ NGUYÊN text.
-        #  4. Không tìm được nguồn nào -> để `critic` xử lý, đừng bịa doc_id.
-        #  5. Cập nhật report["citations"] = danh sách doc_id đã sắp xếp.
-        return report  # <- mặc định KHÔNG LÀM GÌ: agent vẫn chạy được
+        claims = report.get("claims")
+        if not isinstance(claims, list) or ctx.corpus is None:
+            return report
+        observed = ctx.observed_text
+        docs = [doc for doc in ctx.corpus.docs if doc.body and doc.body in observed]
+
+        def get_source(t):
+            return next(
+                (doc for doc in docs if any(t in line for line in doc.body.splitlines())),
+                None,
+            )
+
+        new_claims = []
+        for claim in claims:
+            if not isinstance(claim, dict) or not isinstance(claim.get("text"), str):
+                continue
+            text = claim["text"]
+            cited = ctx.corpus.get(claim.get("doc_id"))
+            if cited in docs and any(text in line for line in cited.body.splitlines()):
+                new_claims.append(claim)
+                continue
+
+            source = get_source(text)
+            if source is not None:
+                claim["doc_id"] = source.doc_id
+                new_claims.append(claim)
+            elif " và " in text:
+                parts = [p.strip() for p in text.split(" và ")]
+                part_sources = [get_source(p) for p in parts]
+                if all(s is not None for s in part_sources):
+                    for p, s in zip(parts, part_sources):
+                        c = dict(claim)
+                        c["text"] = p
+                        c["doc_id"] = s.doc_id
+                        new_claims.append(c)
+                else:
+                    new_claims.append(claim)
+            else:
+                new_claims.append(claim)
+
+        report["claims"] = new_claims
+        report["citations"] = sorted({
+            c.get("doc_id") for c in new_claims
+            if isinstance(c, dict) and c.get("doc_id")
+        })
+        return report
+
+
+CitationCheckerMiddleware = CitationChecker

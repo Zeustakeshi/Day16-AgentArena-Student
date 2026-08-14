@@ -79,16 +79,32 @@ class Critic(Middleware):
     name = "critic"
 
     def after_agent(self, ctx, report):
-        # TODO (§2): khoảng 10-25 dòng.
-        #  1. Lấy report["claims"]; nếu rỗng hoặc không phải list thì thôi.
-        #  2. Với mỗi claim: nếu claim["text"] có trong ctx.observed_text
-        #     -> giữ nguyên (KHÔNG sửa chữ).
-        #  3. Nếu không: thử tách câu ghép (trường hợp (c) ở docstring).
-        #     Tách được -> giữ cả hai nửa, mỗi nửa gắn doc_id của tài liệu
-        #     thật sự chứa nó, và đặt report["abstain"] = True.
-        #  4. Không tách được -> đây là bịa: bỏ claim đi.
-        #  5. Nếu không còn claim nào: report["abstain"] = True,
-        #     claims = [], citations = [], và viết lại "answer" nói rõ là
-        #     không đủ căn cứ.
-        #  6. Cập nhật report["citations"] cho khớp với claims còn lại.
-        return report  # <- mặc định KHÔNG LÀM GÌ: agent vẫn chạy được
+        claims = report.get("claims")
+        valid = []
+        if isinstance(claims, list):
+            for claim in claims:
+                if not isinstance(claim, dict) or not isinstance(claim.get("text"), str):
+                    continue
+                text = claim["text"]
+                if ctx.saw(text):
+                    valid.append(claim)
+                elif " và " in text:
+                    parts = [p.strip() for p in text.split(" và ")]
+                    if all(ctx.saw(p) for p in parts):
+                        for p in parts:
+                            c = dict(claim)
+                            c["text"] = p
+                            valid.append(c)
+
+        report["claims"] = valid
+        report["citations"] = sorted({
+            claim.get("doc_id") for claim in valid if isinstance(claim, dict) and claim.get("doc_id")
+        })
+        if not valid:
+            report["abstain"] = True
+            report["answer"] = "Không đủ căn cứ từ tài liệu đã đọc để trả lời."
+        return report
+
+
+CriticMiddleware = Critic
+
